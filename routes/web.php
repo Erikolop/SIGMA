@@ -1,64 +1,80 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\auth\AuthController;
+use App\Http\Controllers\StaffController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ActivitylogController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ItemController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - SIGMA Project (Kembali ke Versi Awal Murni Statis)
+| Web Routes - SIGMA Project
 |--------------------------------------------------------------------------
 */
 
-// 1. Halaman Login Utama (Langsung nampilin halaman login)
-Route::get('/', function () {
-    return view('auth.login');
-})->name('login');
+// Guest routes
+Route::middleware('guest')->group(function () {
+    Route::get('/', fn() => redirect()->route('login'));
 
-// Proses tombol login klik/enter langsung lempar ke dashboard admin (tanpa cek DB)
-Route::post('/login', function () {
-    return redirect('/dashboard');
+    Route::get('/login',    [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',   [AuthController::class, 'login']);
+
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register',[AuthController::class, 'register']);
 });
 
-// Tombol logout klik langsung balikin ke halaman login awal
-Route::post('/logout', function () {
-    return redirect('/');
-})->name('logout');
+// Authenticated routes
+Route::middleware('auth')->group(function () {
 
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// ==========================================
-// 2. JALUR AKSES ADMIN (Tinggal Akses Langsung Plong)
-// ==========================================
-Route::get('/dashboard', function () { 
-    return view('admin.dashboard'); 
-});
+    // Dashboard (role-based redirect)
+    Route::get('/dashboard', [StaffController::class, 'dashboard'])->name('viewDashboard');
 
-Route::get('/admin/item-management', function () { 
-    return view('admin.item_management'); 
-});
+    // Item routes (accessible by both Admin & Staff)
+    Route::get('/items',              [ItemController::class, 'Item'])->name('Item');
+    Route::post('/items/add',         [ItemController::class, 'addItems'])->name('addItems');
+    Route::post('/items/edit/{id}',   [ItemController::class, 'editItem'])->name('editItem');
+    Route::post('/items/delete/{id}', [ItemController::class, 'deleteItem'])->name('deleteItem');
+    Route::post('/items/bulk-delete', [ItemController::class, 'bulkDeleteItems'])->name('bulkDeleteItems');
 
-Route::get('/admin/category-management', function () { 
-    return view('admin.category'); 
-});
+    // Staff routes
+    Route::get('/staff/dashboard',        [StaffController::class, 'dashboard'])->name('staffDashboard');
+    Route::get('/staff/item-management',  [StaffController::class, 'itemManagement'])->name('staffItemManagement');
+    Route::post('/staff/item-process',    [StaffController::class, 'itemProcess'])->name('itemProcess');
+    Route::get('/staff/activity-log',     [StaffController::class, 'activityLog'])->name('staffActivityLog');
 
-Route::get('/admin/staff-management', function () { 
-    return view('admin.staff'); 
-});
+    // Admin-only routes
+    Route::middleware('admin')->group(function () {
 
-Route::get('/admin/activity-log', function () { 
-    return view('admin.activity_log'); 
-});
+        // Admin Dashboard
+        Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('adminDashboard');
 
+        // Staff Management
+        Route::get('/admin/staff-management',        [AdminController::class, 'staffManagement'])->name('staffManagement');
+        Route::post('/admin/staff/add',              [AdminController::class, 'addStaff'])->name('addStaff');
+        Route::post('/admin/staff/edit/{id}',        [AdminController::class, 'editStaff'])->name('editStaff');
+        Route::post('/admin/staff/delete/{id}',      [AdminController::class, 'deleteStaff'])->name('deleteStaff');
+        Route::post('/admin/staff/bulk-delete',      [AdminController::class, 'bulkDeleteStaff'])->name('bulkDeleteStaff');
 
-// ==========================================
-// 3. JALUR AKSES STAFF (Tinggal Akses Langsung Plong)
-// ==========================================
-Route::get('/staff/dashboard', function () { 
-    return view('staff.dashboard'); 
-});
+        // Category Management
+        Route::get('/admin/category-management',              [CategoryController::class, 'categoryManagement'])->name('categoryManagement');
+        Route::post('/admin/category/add',                    [CategoryController::class, 'addCategory'])->name('addCategory');
+        Route::post('/admin/category/edit/{id}',              [CategoryController::class, 'editCategory'])->name('editCategory');
+        Route::post('/admin/category/delete/{id}',            [CategoryController::class, 'deleteCategory'])->name('deleteCategory');
+        Route::post('/admin/category/bulk-delete',            [CategoryController::class, 'bulkDeleteCategories'])->name('bulkDeleteCategories');
 
-Route::get('/staff/item-management', function () { 
-    return view('staff.item_management'); 
-});
+        // Category Detail
+        Route::get('/admin/category/{id}/detail',             [CategoryController::class, 'detailCategory'])->name('detailCategory');
+        Route::post('/admin/category/{categoryId}/item/edit/{id}', [CategoryController::class, 'editItemFromDetail'])->name('editItemFromDetail');
 
-Route::get('/staff/activity-log', function () { 
-    return view('staff.activity_log'); 
+        // Item Management (Admin)
+        Route::get('/admin/item-management', [ItemController::class, 'Item'])->name('adminItemManagement');
+
+        // Activity Log (Admin)
+        Route::get('/admin/activity-log', [ActivitylogController::class, 'activitylog'])->name('adminActivityLog');
+    });
 });

@@ -71,13 +71,17 @@
         
         <h3 class="fw-bold mb-4 text-uppercase" style="letter-spacing: 0.5px; color: #111827;">WELCOME TO SIGMA</h3>
 
-        <form action="/login" method="POST" id="loginForm">
+        @if ($errors->any())
+            <div class="alert-sigma">{{ $errors->first() }}</div>
+        @endif
+
+        <form action="{{ route('login') }}" method="POST" id="loginForm">
             @csrf 
             <div class="text-start mb-3">
                 <label class="fw-bold text-muted ms-2 mb-1">EMAIL ADDRESS</label>
                 <div class="form-group-custom">
                     <i class="fa-regular fa-envelope"></i>
-                    <input type="email" name="email" id="emailInput" class="form-control" placeholder="Enter your email" value="{{ old('email') }}" autofocus>
+                    <input type="email" name="email" id="emailInput" class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}" placeholder="Enter your email" value="{{ old('email') }}" autofocus>
                 </div>
             </div>
             
@@ -85,7 +89,7 @@
                 <label class="fw-bold text-muted ms-2 mb-1">PASSWORD</label>
                 <div class="form-group-custom">
                     <i class="fa-solid fa-lock"></i>
-                    <input type="password" name="password" id="passwordInput" class="form-control" placeholder="••••••••">
+                    <input type="password" name="password" id="passwordInput" class="form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" placeholder="••••••••">
                     <i class="fa-regular fa-eye" id="togglePassword" style="left: auto; right: 20px; cursor: pointer;"></i>
                 </div>
             </div>

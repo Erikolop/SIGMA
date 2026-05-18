@@ -89,7 +89,6 @@
             border-radius: 8px 0 0 8px;
         }
 
-        /* Gambar Mepet Di Bawah Menu */
         .sidebar-illustration {
             width: 100%;
             max-width: 180px;
@@ -97,7 +96,6 @@
             margin: 25px auto 0 auto;
         }
 
-        /* Sidebar Bagian Bawah */
         .sidebar-bottom {
             padding: 0 20px;
         }
@@ -156,6 +154,47 @@
             padding: 40px;
             flex: 1;
         }
+
+        /* ── Custom Sigma Pagination ── */
+        .sigma-pagination {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sigma-page-item { display: inline-flex; }
+        .sigma-page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+        .sigma-page-link:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+        .sigma-page-item.active .sigma-page-link {
+            background: #2563eb;
+            color: #fff;
+            border-radius: 4px;
+        }
+        .sigma-page-item.disabled .sigma-page-link {
+            color: rgba(255,255,255,0.35);
+            cursor: default;
+        }
+        .sigma-page-item.disabled .sigma-page-link:hover {
+            background: transparent;
+        }
     </style>
 </head>
 <body>
@@ -165,21 +204,35 @@
             <div>
                 <div class="sidebar-brand">SIGMA</div>
                 <div class="nav-menu">
-                    <a href="/dashboard" class="nav-link-custom {{ Request::is('dashboard') ? 'active' : '' }}">
-                        <i class="fa-solid fa-table-cells-large"></i> Dashboard
-                    </a>
-                    <a href="/admin/item-management" class="nav-link-custom {{ Request::is('*item-management*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-cart-shopping"></i> Item Management
-                    </a>
-                    <a href="/admin/category-management" class="nav-link-custom {{ Request::is('*category-management*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-layer-group"></i> Category Management
-                    </a>
-                    <a href="/admin/staff-management" class="nav-link-custom {{ Request::is('*staff-management*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-users"></i> Staff Management
-                    </a>
-                    <a href="/admin/activity-log" class="nav-link-custom {{ Request::is('*activity-log*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-chart-line"></i> Activity Log
-                    </a>
+                    @auth
+                        @if(Auth::user()->role === 'Admin')
+                            <a href="{{ route('adminDashboard') }}" class="nav-link-custom {{ Request::routeIs('adminDashboard') ? 'active' : '' }}">
+                                <i class="fa-solid fa-table-cells-large"></i> Dashboard
+                            </a>
+                            <a href="{{ route('adminItemManagement') }}" class="nav-link-custom {{ Request::routeIs('adminItemManagement') ? 'active' : '' }}">
+                                <i class="fa-solid fa-cart-shopping"></i> Item Management
+                            </a>
+                            <a href="{{ route('categoryManagement') }}" class="nav-link-custom {{ Request::routeIs('categoryManagement') || Request::routeIs('detailCategory') ? 'active' : '' }}">
+                                <i class="fa-solid fa-layer-group"></i> Category Management
+                            </a>
+                            <a href="{{ route('staffManagement') }}" class="nav-link-custom {{ Request::routeIs('staffManagement') ? 'active' : '' }}">
+                                <i class="fa-solid fa-users"></i> Staff Management
+                            </a>
+                            <a href="{{ route('adminActivityLog') }}" class="nav-link-custom {{ Request::routeIs('adminActivityLog') ? 'active' : '' }}">
+                                <i class="fa-solid fa-chart-line"></i> Activity Log
+                            </a>
+                        @else
+                            <a href="{{ route('staffDashboard') }}" class="nav-link-custom {{ Request::routeIs('staffDashboard') || Request::routeIs('viewDashboard') ? 'active' : '' }}">
+                                <i class="fa-solid fa-table-cells-large"></i> Dashboard
+                            </a>
+                            <a href="{{ route('staffItemManagement') }}" class="nav-link-custom {{ Request::routeIs('staffItemManagement') ? 'active' : '' }}">
+                                <i class="fa-solid fa-cart-shopping"></i> Item Management
+                            </a>
+                            <a href="{{ route('staffActivityLog') }}" class="nav-link-custom {{ Request::routeIs('staffActivityLog') ? 'active' : '' }}">
+                                <i class="fa-solid fa-chart-line"></i> Activity Log
+                            </a>
+                        @endif
+                    @endauth
                 </div>
                 
                 <img src="{{ asset('images/fotodbkiri.png') }}" class="sidebar-illustration" alt="Gudang Illustration">
@@ -188,10 +241,10 @@
             <div class="sidebar-bottom">
                 <div class="user-profile-section">
                     <div class="user-info">
-                        <h6>Chico</h6>
-                        <span>Admin<br>V1.0</span>
+                        <h6>{{ Auth::user()->name ?? 'User' }}</h6>
+                        <span>{{ Auth::user()->role ?? '' }}<br>V1.0</span>
                     </div>
-                    <img src="https://ui-avatars.com/api/?name=Chico&background=3f3d8f&color=fff" class="rounded-circle" style="width: 40px; height: 40px;" alt="Avatar Admin">
+                    <img src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'U') }}&background=3f3d8f&color=fff" class="rounded-circle" style="width: 40px; height: 40px;" alt="Avatar">
                 </div>
 
                 <a href="#" class="btn-logout" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -210,6 +263,18 @@
             </div>
 
             <div class="content-body">
+                @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert" style="border-radius: 8px; font-size: 14px; max-width: 400px;">
+                        <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert" style="border-radius: 8px; font-size: 14px; max-width: 400px;">
+                        <i class="fa-solid fa-circle-xmark me-2"></i> {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
                 @yield('content')
             </div>
         </div>
